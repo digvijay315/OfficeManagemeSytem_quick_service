@@ -1,9 +1,28 @@
 import axios from 'axios';
 
+const LOCAL_URL = 'http://localhost:5000/api';
+const RENDER_URL = 'https://officemanagemesytem-quick-service-g9qa.onrender.com/api';
+
+/**
+ * Resolve the API base URL automatically from env or current hostname.
+ */
+export const getUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+
+  if (typeof window !== 'undefined') {
+    const { hostname } = window.location;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return LOCAL_URL;
+    }
+  }
+
+  return RENDER_URL;
+};
+
 const api = axios.create({
-  // baseURL: 'http://localhost:5000/api',
-  // baseURL:'https://api.quickservice4u.com/api'
-  baseURL:'https://officemanagemesytem-quick-service-g9qa.onrender.com/api'
+  baseURL: getUrl(),
 });
 
 // Add a request interceptor

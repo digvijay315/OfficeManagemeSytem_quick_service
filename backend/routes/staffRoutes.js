@@ -1,6 +1,6 @@
 const express = require('express');
 const {
-    getTasks, getGroupedTasks, updateTask, createAdditionalTask,
+    getTasks, getGroupedTasks, updateTask, createAdditionalTask, getRateList,
     getFunds, requestAdvance,
     getTodayAttendance, startAttendance, stopAttendance,
     getRewardsAndRevenue, getProfile, updateProfile, changePassword,
@@ -17,6 +17,7 @@ router.put('/profile', updateProfile);
 router.put('/password', changePassword);
 router.put('/update-reward-count', updateRewardCount);
 
+router.get('/rate-list', getRateList);
 router.get('/tasks', getTasks);
 router.get('/tasks/grouped', getGroupedTasks);
 router.put('/tasks/:id', updateTask);

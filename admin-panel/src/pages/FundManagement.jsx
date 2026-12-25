@@ -449,72 +449,95 @@ export default function FundManagement() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      
+    <div className="space-y-8 max-w-7xl mx-auto qs-page">
       {/* Header */}
-      <div className="bg-gradient-to-r from-emerald-800 to-emerald-600 p-8 rounded-2xl shadow-lg text-white">
-        <h2 className="text-3xl font-bold tracking-tight mb-2 flex items-center gap-2">
-          <Wallet size={28} /> Financial Management
-        </h2>
-        <p className="text-emerald-100 mb-6">Manage monthly salaries, approve advance requests, and view payment history.</p>
-        
-        {/* Navigation Tabs */}
-        <div className="flex gap-2 border-b border-emerald-500/30 pb-0 overflow-x-auto whitespace-nowrap">
-          <button 
-            onClick={() => setActiveTab('salary')}
-            className={`px-6 py-3 font-semibold text-sm rounded-t-lg transition-colors ${activeTab === 'salary' ? 'bg-white text-emerald-800' : 'text-emerald-100 hover:bg-emerald-700 hover:text-white'}`}
-          >
-            Salary Overview
-          </button>
-          <button 
-            onClick={() => setActiveTab('requests')}
-            className={`flex items-center gap-2 px-6 py-3 font-semibold text-sm rounded-t-lg transition-colors ${activeTab === 'requests' ? 'bg-white text-emerald-800' : 'text-emerald-100 hover:bg-emerald-700 hover:text-white'}`}
-          >
-            Advance Requests
-            {requests.length > 0 && <span className="bg-amber-400 text-emerald-900 px-2 py-0.5 rounded-full text-xs">{requests.length}</span>}
-          </button>
-          <button 
-            onClick={() => setActiveTab('history')}
-            className={`px-6 py-3 font-semibold text-sm rounded-t-lg transition-colors ${activeTab === 'history' ? 'bg-white text-emerald-800' : 'text-emerald-100 hover:bg-emerald-700 hover:text-white'}`}
-          >
-            Advance History
-          </button>
-          <button 
-            onClick={() => setActiveTab('revenue')}
-            className={`px-6 py-3 font-semibold text-sm rounded-t-lg transition-colors ${activeTab === 'revenue' ? 'bg-white text-emerald-800' : 'text-emerald-100 hover:bg-emerald-700 hover:text-white'}`}
-          >
-            Revenue Report
-          </button>
+      <div className="qs-hero p-7 md:p-8 pb-0 md:pb-0">
+        <div className="relative z-10">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5 flex items-center gap-2.5">
+            <Wallet size={28} className="text-indigo-300" /> Financial Management
+          </h2>
+          <p className="text-slate-300 text-sm md:text-base mb-6">
+            Manage monthly salaries, approve advance requests, and track revenue payouts.
+          </p>
+
+          {/* Navigation Tabs */}
+          <div className="flex gap-2 border-b border-white/10 pb-0 overflow-x-auto whitespace-nowrap">
+            <button
+              onClick={() => setActiveTab('salary')}
+              className={`px-6 py-3 font-semibold text-sm rounded-t-xl transition-all cursor-pointer ${
+                activeTab === 'salary'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Salary Overview
+            </button>
+            <button
+              onClick={() => setActiveTab('requests')}
+              className={`flex items-center gap-2 px-6 py-3 font-semibold text-sm rounded-t-xl transition-all cursor-pointer ${
+                activeTab === 'requests'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Advance Requests
+              {requests.length > 0 && (
+                <span className="bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full text-xs font-bold">
+                  {requests.length}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab('history')}
+              className={`px-6 py-3 font-semibold text-sm rounded-t-xl transition-all cursor-pointer ${
+                activeTab === 'history'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Advance History
+            </button>
+            <button
+              onClick={() => setActiveTab('revenue')}
+              className={`px-6 py-3 font-semibold text-sm rounded-t-xl transition-all cursor-pointer ${
+                activeTab === 'revenue'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Revenue Report
+            </button>
+          </div>
         </div>
       </div>
 
       {/* SALARY OVERVIEW TAB */}
       {activeTab === 'salary' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-in fade-in duration-300">
-          <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-            <h3 className="text-xl font-bold text-gray-800">Payment Breakdown</h3>
-            <div className="bg-white px-4 py-2 border border-gray-200 rounded-xl shadow-sm flex items-center gap-3">
-              <Calendar size={20} className="text-emerald-600" />
-              <input 
-                type="month" 
+        <div className="qs-card overflow-hidden">
+          <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/70">
+            <h3 className="text-lg font-bold text-slate-900">Payment Breakdown</h3>
+            <div className="bg-white px-4 py-2 border border-slate-200 rounded-xl shadow-xs flex items-center gap-3">
+              <Calendar size={18} className="text-indigo-600" />
+              <input
+                type="month"
                 value={selectedMonth}
                 onChange={(e) => {setSelectedMonth(e.target.value); setSalaryPage(1);}}
-                className="bg-transparent text-gray-800 font-bold outline-none cursor-pointer"
+                className="bg-transparent text-slate-800 font-bold text-sm outline-none cursor-pointer"
               />
             </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50 text-gray-600 text-sm tracking-wider uppercase">
-                  <th className="p-5 font-semibold border-b border-gray-200">Staff</th>
-                  <th className="p-5 font-semibold border-b border-gray-200 text-right">Base Salary</th>
-                  <th className="p-5 font-semibold border-b border-gray-200 text-right">Absent Cut</th>
-                  <th className="p-5 font-semibold border-b border-gray-200 text-right">Advance</th>
-                  <th className="p-5 font-semibold border-b border-gray-200 text-right">Reward</th>
-                  <th className="p-5 font-semibold border-b border-gray-200 text-right">Remaining</th>
-                  <th className="p-5 font-semibold border-b border-gray-200 text-center">Status</th>
-                  <th className="p-5 font-semibold border-b border-gray-200 text-center">Actions</th>
+                <tr className="qs-table-head">
+                  <th className="p-4">Staff</th>
+                  <th className="p-4 text-right">Base Salary</th>
+                  <th className="p-4 text-right">Absent Cut</th>
+                  <th className="p-4 text-right">Advance</th>
+                  <th className="p-4 text-right">Reward</th>
+                  <th className="p-4 text-right">Remaining</th>
+                  <th className="p-4 text-center">Status</th>
+                  <th className="p-4 text-center">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

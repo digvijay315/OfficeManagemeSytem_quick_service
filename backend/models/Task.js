@@ -19,6 +19,15 @@ const taskSchema = new mongoose.Schema({
     paymentAmount: { type: Number, default: 0 },
     paymentMode: { type: String, enum: ['cash', 'online', 'none'], default: 'none' },
     paymentSlipUrls: [String],
+    serviceItems: [{
+        itemId: { type: mongoose.Schema.Types.ObjectId, ref: 'PredefinedTask' },
+        title: String,
+        category: String,
+        rate: Number,
+        unit: String,
+        qty: { type: Number, default: 1 },
+        total: Number
+    }],
     rewardAmount: { type: Number, default: 0 },
     rewardSlipUrls: [String],
     verificationStatus: { type: String, enum: ['pending', 'verified', 'rejected'], default: 'pending' },

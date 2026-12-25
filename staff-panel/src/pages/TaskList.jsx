@@ -1,10 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api';
-import { AlertCircle, CheckCircle, Clock, PlusCircle, ChevronDown, ChevronUp, AlertTriangle, Plus, X, Camera, Upload, Star } from 'lucide-react';
+import { AlertCircle, CheckCircle, Clock, PlusCircle, ChevronDown, ChevronUp, AlertTriangle, Plus, Minus, Trash2, Search, ShoppingCart, X, Camera, Upload, Star } from 'lucide-react';
 import Swal from 'sweetalert2';
 import SignatureCanvas from 'react-signature-canvas';
 
-const TaskCard = ({ task, onComplete }) => {
+const formatRate = (rate, unit) => {
+  if (rate === undefined || rate === null || Number(rate) <= 0) return '₹0/-';
+  return `₹${Number(rate)}/-${unit ? ` ${unit}` : ''}`;
+};
+
+const TaskCard = ({ task, rateList = [], onComplete }) => {
   const [comment, setComment] = useState('');
   const [files, setFiles] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -14,7 +19,83 @@ const TaskCard = ({ task, onComplete }) => {
   const [paymentSlips, setPaymentSlips] = useState([]);
   const [locationStr, setLocationStr] = useState('');
   const [rating, setRating] = useState(0);
+  const [cartItems, setCartItems] = useState([]);
+  const [rateSearch, setRateSearch] = useState('');
+  const [rateCategory, setRateCategory] = useState('All');
+  const [customTitle, setCustomTitle] = useState('');
+  const [customAmount, setCustomAmount] = useState('');
   const sigCanvas = React.useRef(null);
+
+  const syncCart = (nextCart) => {
+    setCartItems(nextCart);
+    const nextTotal = nextCart.reduce((sum, item) => sum + item.rate * item.qty, 0);
+    setPaymentAmount(nextTotal > 0 ? String(nextTotal) : '');
+  };
+
+  const addToCart = (rateItem) => {
+    const existing = cartItems.find((c) => c.cartKey === rateItem._id);
+    if (existing) {
+      syncCart(
+        cartItems.map((c) => (c.cartKey === rateItem._id ? { ...c, qty: c.qty + 1 } : c))
+      );
+    } else {
+      syncCart([
+        ...cartItems,
+        {
+          cartKey: rateItem._id,
+          itemId: rateItem._id,
+          title: rateItem.title,
+          category: rateItem.category || 'General',
+          rate: Number(rateItem.rate) || 0,
+          unit: rateItem.unit || '',
+          qty: 1
+        }
+      ]);
+    }
+  };
+
+  const addCustomToCart = () => {
+    const trimmed = customTitle.trim();
+    const amount = Number(customAmount);
+    if (!trimmed || Number.isNaN(amount) || amount <= 0) {
+      Swal.fire('Invalid Input', 'Please enter both custom service/charge name and valid amount.', 'warning');
+      return;
+    }
+    syncCart([
+      ...cartItems,
+      {
+        cartKey: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        itemId: null,
+        title: trimmed,
+        category: 'Custom',
+        rate: amount,
+        unit: '',
+        qty: 1
+      }
+    ]);
+    setCustomTitle('');
+    setCustomAmount('');
+  };
+
+  const updateCartQty = (cartKey, delta) => {
+    const nextCart = cartItems
+      .map((c) => (c.cartKey === cartKey ? { ...c, qty: c.qty + delta } : c))
+      .filter((c) => c.qty > 0);
+    syncCart(nextCart);
+  };
+
+  const removeFromCart = (cartKey) => {
+    syncCart(cartItems.filter((c) => c.cartKey !== cartKey));
+  };
+
+  const cartTotal = cartItems.reduce((sum, item) => sum + item.rate * item.qty, 0);
+  const rateCategories = ['All', ...Array.from(new Set(rateList.map((i) => i.category).filter(Boolean)))];
+  const filteredRates = rateList.filter((item) => {
+    const matchesCategory = rateCategory === 'All' || item.category === rateCategory;
+    const matchesSearch =
+      !rateSearch.trim() || item.title.toLowerCase().includes(rateSearch.trim().toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
   useEffect(() => {
     if (task.status !== 'completed') {
@@ -155,6 +236,17 @@ const TaskCard = ({ task, onComplete }) => {
       ) : (
         <div className="mt-4 pt-3 border-t border-gray-100">
           <p className="text-sm text-emerald-600 flex items-center gap-1 font-semibold"><CheckCircle size={14}/> Completed</p>
+          {task.serviceItems && task.serviceItems.length > 0 && (
+            <div className="mt-2 bg-emerald-50/70 border border-emerald-100 rounded-lg p-2.5 space-y-1">
+              <p className="text-xs font-bold text-emerald-800">Service Bill Items:</p>
+              {task.serviceItems.map((si, idx) => (
+                <div key={idx} className="flex justify-between text-xs text-gray-700">
+                  <span className="truncate pr-2">{si.title} × {si.qty}</span>
+                  <span className="font-semibold shrink-0">₹{si.total ?? si.rate * si.qty}</span>
+                </div>
+              ))}
+            </div>
+          )}
           {task.paymentAmount > 0 && (
             <p className="text-xs text-gray-700 mt-1 font-medium bg-gray-50 px-2 py-1 rounded">
               Payment Collected: ₹{task.paymentAmount} ({task.paymentMode})
@@ -184,17 +276,232 @@ const TaskCard = ({ task, onComplete }) => {
       )}
 
       {showCompleteModal && (
-        <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-[60]">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-200">
-            <h3 className="text-lg font-bold text-gray-800 mb-2">Complete Task</h3>
-            <p className="text-sm text-gray-500 mb-4">Did you collect any payment from the customer?</p>
-            
+        <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-[60]">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-gray-100">
+              <div>
+                <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                  <ShoppingCart size={20} className="text-emerald-600" /> Complete Task & Calculate Bill
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Rate list se services add karein aur final price customer ko batayein.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCompleteModal(false)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Rate List Add-to-Cart Section */}
+            <div className="mb-5 space-y-3">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1">
+                  <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    value={rateSearch}
+                    onChange={(e) => setRateSearch(e.target.value)}
+                    placeholder="Search rate list (e.g. Fan, MCB, Switch, CCTV)..."
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-gray-50 focus:bg-white"
+                  />
+                </div>
+                <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                  {rateCategories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setRateCategory(cat)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors ${
+                        rateCategory === cat
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border border-gray-200 rounded-xl max-h-52 overflow-y-auto divide-y divide-gray-100 bg-gray-50/40">
+                {filteredRates.length === 0 ? (
+                  <div className="p-4 text-center text-xs text-gray-500">
+                    No matching rate list items found.
+                  </div>
+                ) : (
+                  filteredRates.map((item) => {
+                    const inCart = cartItems.find((c) => c.cartKey === item._id);
+                    return (
+                      <div
+                        key={item._id}
+                        className="flex items-center justify-between gap-3 px-3 py-2.5 bg-white hover:bg-blue-50/30 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-gray-800 truncate">{item.title}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+                              {item.category || 'General'}
+                            </span>
+                            <span className="text-xs font-bold text-emerald-700">
+                              {formatRate(item.rate, item.unit)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {inCart ? (
+                          <div className="flex items-center gap-1.5 shrink-0 bg-emerald-50 border border-emerald-200 rounded-lg p-1">
+                            <button
+                              type="button"
+                              onClick={() => updateCartQty(item._id, -1)}
+                              className="w-6 h-6 rounded bg-white text-emerald-700 hover:bg-emerald-100 flex items-center justify-center shadow-xs"
+                            >
+                              <Minus size={13} />
+                            </button>
+                            <span className="w-6 text-center text-xs font-bold text-emerald-900">
+                              {inCart.qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQty(item._id, 1)}
+                              className="w-6 h-6 rounded bg-emerald-600 text-white hover:bg-emerald-700 flex items-center justify-center shadow-xs"
+                            >
+                              <Plus size={13} />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => addToCart(item)}
+                            className="shrink-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                          >
+                            <Plus size={13} /> Add
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Custom Charge Input */}
+              <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                <p className="text-xs font-bold text-amber-900">
+                  + Custom Charge (Agar item rate list mein na ho)
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={customTitle}
+                    onChange={(e) => setCustomTitle(e.target.value)}
+                    placeholder="Charge / Material name (e.g. Extra Wire, Parts)"
+                    className="flex-1 px-3 py-2 text-xs sm:text-sm border border-amber-200 rounded-lg bg-white focus:ring-2 focus:ring-amber-400 outline-none"
+                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      step="any"
+                      value={customAmount}
+                      onChange={(e) => setCustomAmount(e.target.value)}
+                      placeholder="₹ Amount"
+                      className="w-28 px-3 py-2 text-xs sm:text-sm border border-amber-200 rounded-lg bg-white focus:ring-2 focus:ring-amber-400 outline-none font-semibold"
+                    />
+                    <button
+                      type="button"
+                      onClick={addCustomToCart}
+                      className="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1 shrink-0 transition-colors"
+                    >
+                      <Plus size={14} /> Add Custom
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Cart Summary */}
+              {cartItems.length > 0 && (
+                <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                      Selected Services Cart ({cartItems.reduce((s, i) => s + i.qty, 0)} items)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => syncCart([])}
+                      className="text-xs font-semibold text-red-600 hover:underline"
+                    >
+                      Clear Cart
+                    </button>
+                  </div>
+
+                  <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                    {cartItems.map((ci) => (
+                      <div
+                        key={ci.cartKey}
+                        className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-emerald-100 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-semibold text-gray-800 truncate">{ci.title}</p>
+                            {ci.category === 'Custom' && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">
+                                Custom
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-gray-500">
+                            {formatRate(ci.rate, ci.unit)} × {ci.qty} ={' '}
+                            <span className="font-bold text-gray-800">₹{ci.rate * ci.qty}</span>
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => updateCartQty(ci.cartKey, -1)}
+                            className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700"
+                          >
+                            <Minus size={12} />
+                          </button>
+                          <span className="w-5 text-center font-bold">{ci.qty}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateCartQty(ci.cartKey, 1)}
+                            className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700"
+                          >
+                            <Plus size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(ci.cartKey)}
+                            className="w-6 h-6 rounded text-red-500 hover:bg-red-50 flex items-center justify-center ml-1"
+                            title="Remove"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-2 border-t border-emerald-200 flex items-center justify-between">
+                    <span className="text-sm font-bold text-emerald-900">Final Price (Customer Bill)</span>
+                    <span className="text-xl font-extrabold text-emerald-700">₹{cartTotal}/-</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Payment Collected (₹)</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-1">
+                  Payment Collected (₹) {cartTotal > 0 && <span className="text-xs font-normal text-emerald-600">(Auto-filled from cart)</span>}
+                </label>
                 <input 
                   type="number" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-gray-800"
                   value={paymentAmount}
                   onChange={e => setPaymentAmount(e.target.value)}
                   placeholder="0"
@@ -266,7 +573,7 @@ const TaskCard = ({ task, onComplete }) => {
                 type="button" 
                 disabled={isUploading}
                 onClick={() => setShowCompleteModal(false)}
-                className="flex-1 py-2 border border-gray-300 rounded-xl text-gray-700 font-bold hover:bg-gray-50 transition-colors disabled:opacity-50"
+                className="flex-1 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-bold hover:bg-gray-50 transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -274,12 +581,31 @@ const TaskCard = ({ task, onComplete }) => {
                 onClick={async () => {
                   setIsUploading(true);
                   const signatureData = sigCanvas.current && !sigCanvas.current.isEmpty() ? sigCanvas.current.getCanvas().toDataURL('image/png') : null;
-                  await onComplete(task._id, { comment, files, paymentAmount, paymentMode, paymentSlips, completionLocation: locationStr, customer_signature: signatureData, customer_rating: rating });
+                  const serviceItemsPayload = cartItems.map(({ itemId, title, category, rate, unit, qty }) => ({
+                    itemId,
+                    title,
+                    category,
+                    rate,
+                    unit,
+                    qty,
+                    total: rate * qty
+                  }));
+                  await onComplete(task._id, {
+                    comment,
+                    files,
+                    paymentAmount,
+                    paymentMode,
+                    paymentSlips,
+                    serviceItems: serviceItemsPayload,
+                    completionLocation: locationStr,
+                    customer_signature: signatureData,
+                    customer_rating: rating
+                  });
                   setIsUploading(false);
                   setShowCompleteModal(false);
                 }}
                 disabled={isUploading}
-                className="flex-1 py-2 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors flex justify-center items-center"
+                className="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors flex justify-center items-center"
               >
                 {isUploading ? <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div> : 'Confirm & Complete'}
               </button>
@@ -325,8 +651,19 @@ export default function TaskList() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [rateList, setRateList] = useState([]);
 
   const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+  useEffect(() => {
+    api.get('/staff/rate-list')
+      .then((res) => {
+        setRateList(res.data.data || []);
+      })
+      .catch(() => {
+        console.error('Error fetching rate list');
+      });
+  }, []);
 
   const fetchGroupedTasks = async (pageToFetch = 1) => {
     setLoading(true);
@@ -348,7 +685,7 @@ export default function TaskList() {
 
   const handleComplete = async (taskId, data) => {
     try {
-      const { comment, files, paymentAmount, paymentMode, paymentSlips, completionLocation, customer_signature, customer_rating } = data;
+      const { comment, files, paymentAmount, paymentMode, paymentSlips, serviceItems, completionLocation, customer_signature, customer_rating } = data;
       let imageUrls = [];
       let paymentSlipUrls = [];
 
@@ -377,6 +714,7 @@ export default function TaskList() {
           paymentAmount: Number(paymentAmount) || 0,
           paymentMode: paymentMode || 'none',
           paymentSlipUrls,
+          serviceItems: serviceItems || [],
           completionLocation,
           customer_signature,
           customer_rating
@@ -435,44 +773,43 @@ export default function TaskList() {
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      
+    <div className="space-y-6 max-w-6xl mx-auto qs-page">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-8 shadow-lg">
+      <div className="qs-hero p-7 md:p-8">
         <div className="relative z-10">
-          <h2 className="text-3xl font-bold mb-2">Good {new Date().getHours() < 12 ? 'Morning' : 'Afternoon'}, {user.name}!</h2>
-          <p className="text-emerald-100 max-w-xl">
-            Here you can view your assigned tasks, update their status, and log any additional work you've completed today.
+          <h2 className="text-2xl md:text-3xl font-extrabold mb-2">
+            Good {new Date().getHours() < 12 ? 'Morning' : 'Afternoon'}, {user.name}!
+          </h2>
+          <p className="text-slate-300 max-w-xl text-sm md:text-base">
+            View your assigned tasks, build customer bills from the rate list, and log additional work.
           </p>
         </div>
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-10 blur-2xl"></div>
-        <div className="absolute bottom-0 right-32 w-32 h-32 rounded-full bg-emerald-400 opacity-20 blur-xl"></div>
       </div>
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-2xl border border-gray-100 shadow-sm gap-4">
+      <div className="qs-card flex flex-col sm:flex-row justify-between items-start sm:items-center p-6 gap-4">
         <div>
-            <h2 className="text-2xl font-bold text-gray-800">My Task History</h2>
-            <p className="text-gray-500 text-sm mt-1">View your assigned and completed tasks organized by date.</p>
+          <h2 className="text-xl font-bold text-slate-900">My Task History</h2>
+          <p className="text-slate-500 text-sm mt-0.5">View your assigned and completed tasks organized by date.</p>
         </div>
-        
-        <button 
+
+        <button
           onClick={() => setShowAddModal(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 text-sm font-semibold transition-colors shadow-sm"
+          className="qs-btn-primary px-5 py-2.5 flex items-center gap-2 text-sm cursor-pointer"
         >
           <PlusCircle size={18} /> Log Additional Work
         </button>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="qs-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-600">
-            <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
+          <table className="w-full text-left text-sm text-slate-600">
+            <thead className="qs-table-head">
               <tr>
-                <th className="px-6 py-4 font-semibold w-1/4">Date</th>
-                <th className="px-6 py-4 font-semibold w-1/2">Tasks</th>
-                <th className="px-6 py-4 font-semibold w-1/4">Status</th>
+                <th className="px-6 py-4 w-1/4">Date</th>
+                <th className="px-6 py-4 w-1/2">Tasks</th>
+                <th className="px-6 py-4 w-1/4">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -551,7 +888,7 @@ export default function TaskList() {
                                     <h4 className="text-sm font-bold text-gray-500 mb-4 uppercase tracking-wider">Detailed Tasks for {group.date}</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                         {tasks.map(task => (
-                                            <TaskCard key={task._id} task={task} onComplete={handleComplete} />
+                                            <TaskCard key={task._id} task={task} rateList={rateList} onComplete={handleComplete} />
                                         ))}
                                     </div>
                                 </div>

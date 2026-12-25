@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api';
-import { AlertCircle, CheckCircle, Clock, ChevronDown, ChevronUp, AlertTriangle, User, Calendar, MapPin, Download, Edit2, Trash2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle, Clock, ChevronDown, ChevronUp, AlertTriangle, User, Calendar, MapPin, Download, Edit2, Trash2, X, ShoppingCart, Receipt } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 const AddressDisplay = ({ coords }) => {
@@ -41,6 +41,7 @@ export default function TaskViewer() {
   const [staffList, setStaffList] = useState([]);
   const [expandedRows, setExpandedRows] = useState({});
   const [editModalTask, setEditModalTask] = useState(null);
+  const [cartModalTask, setCartModalTask] = useState(null);
   
   // Filters & Pagination
   const [page, setPage] = useState(1);
@@ -152,18 +153,27 @@ export default function TaskViewer() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      
-      {/* Header & Filters */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white p-6 rounded-2xl border border-gray-100 shadow-sm gap-4">
-        <div>
-            <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-                <CheckCircle size={28} className="text-indigo-600" /> Task Viewer
-            </h2>
-            <p className="text-gray-500 text-sm mt-1">Monitor all staff tasks organized by date and person.</p>
+    <div className="space-y-6 max-w-7xl mx-auto qs-page">
+      {/* Hero Banner */}
+      <div className="qs-hero p-7 md:p-8 flex items-center justify-between">
+        <div className="relative z-10">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5 flex items-center gap-2.5">
+            <CheckCircle size={28} className="text-indigo-300" /> Task Viewer
+          </h2>
+          <p className="text-slate-300 text-sm md:text-base">
+            Monitor all staff tasks organized by date and team member.
+          </p>
         </div>
-        
-        <div className="flex flex-col md:flex-row flex-wrap items-start md:items-center gap-3 w-full md:w-auto mt-4 md:mt-0">
+        <div className="hidden md:flex h-16 w-16 bg-white/10 border border-white/15 rounded-2xl items-center justify-center backdrop-blur-md relative z-10">
+          <CheckCircle size={30} className="text-indigo-200" />
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="qs-card p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <p className="text-sm font-bold text-slate-700">Filter & Export Tasks</p>
+
+        <div className="flex flex-col md:flex-row flex-wrap items-start md:items-center gap-3 w-full md:w-auto">
           <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 w-full md:w-auto">
             <User size={16} className="text-gray-500 shrink-0" />
             <select 
@@ -218,15 +228,15 @@ export default function TaskViewer() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="qs-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-600">
-            <thead className="bg-indigo-50 text-indigo-900 border-b border-indigo-100">
+          <table className="w-full text-left text-sm text-slate-600">
+            <thead className="qs-table-head">
               <tr>
-                <th className="px-6 py-4 font-semibold w-1/4">Staff Member</th>
-                <th className="px-6 py-4 font-semibold w-1/6">Date</th>
-                <th className="px-6 py-4 font-semibold w-1/3">Tasks</th>
-                <th className="px-6 py-4 font-semibold w-1/4">Status</th>
+                <th className="px-6 py-4 w-1/4">Staff Member</th>
+                <th className="px-6 py-4 w-1/6">Date</th>
+                <th className="px-6 py-4 w-1/3">Tasks</th>
+                <th className="px-6 py-4 w-1/4">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -254,6 +264,8 @@ export default function TaskViewer() {
                   const remainingCount = tasks.length - 1;
                   const allCompleted = tasks.every(t => t.status === 'completed');
                   const hasEmergency = tasks.some(t => t.type === 'emergency' && t.status !== 'completed');
+                  const totalCollected = tasks.reduce((sum, t) => sum + (Number(t.paymentAmount) || 0), 0);
+                  const totalCartItems = tasks.reduce((sum, t) => sum + (t.serviceItems?.length || 0), 0);
 
                   return (
                     <React.Fragment key={groupId}>
@@ -281,13 +293,23 @@ export default function TaskViewer() {
                             {group.date}
                         </td>
                         <td className="px-6 py-4">
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <span className={`font-medium ${hasEmergency ? 'text-red-600' : 'text-gray-800'}`}>
                                     {firstTaskTitle}
                                 </span>
                                 {remainingCount > 0 && (
                                     <span className="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full font-medium">
                                         + {remainingCount} more
+                                    </span>
+                                )}
+                                {totalCartItems > 0 && (
+                                    <span className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs px-2 py-0.5 rounded-full font-semibold">
+                                        <ShoppingCart size={11} /> {totalCartItems} billed
+                                    </span>
+                                )}
+                                {totalCollected > 0 && (
+                                    <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs px-2 py-0.5 rounded-full font-bold qs-tabular">
+                                        ₹{totalCollected}
                                     </span>
                                 )}
                                 {hasEmergency && (
@@ -341,7 +363,15 @@ export default function TaskViewer() {
                                                 </div>
                                                 <p className="text-gray-600 text-sm mb-2">{task.description}</p>
                                                 {task.problem && <p className="text-sm text-red-600 mb-1"><strong>Problem:</strong> {task.problem}</p>}
-                                                {task.serviceCharge > 0 && <p className="text-sm text-emerald-600 mb-2"><strong>Service Charge:</strong> ₹{task.serviceCharge}</p>}
+                                                {task.serviceCharge > 0 && <p className="text-sm text-emerald-600 mb-2"><strong>Assigned Service Charge:</strong> ₹{task.serviceCharge}</p>}
+                                                {(task.customer_name || task.customer_mobile || task.customer_address) && (
+                                                  <div className="mb-2 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 text-xs text-slate-600 space-y-0.5">
+                                                    <p className="font-bold text-slate-700">Customer Details:</p>
+                                                    {task.customer_name && <p>Name: <span className="font-semibold text-slate-800">{task.customer_name}</span></p>}
+                                                    {task.customer_mobile && <p>Mobile: <span className="font-semibold text-slate-800">{task.customer_mobile}</span></p>}
+                                                    {task.customer_address && <p>Address: {task.customer_address}</p>}
+                                                  </div>
+                                                )}
                                                 
                                                 {task.status !== 'completed' ? (
                                                     <div className="mt-4 pt-3 border-t border-gray-100">
@@ -352,8 +382,61 @@ export default function TaskViewer() {
                                                       <p className="text-sm text-emerald-600 flex items-center gap-1 font-semibold"><CheckCircle size={14}/> Completed</p>
                                                       {task.comment && <p className="text-xs text-gray-500 mt-1 bg-gray-50 p-2 rounded border border-gray-100">"{task.comment}"</p>}
                                                       
+                                                      {task.serviceItems && task.serviceItems.length > 0 && (() => {
+                                                        const cartSum = task.serviceItems.reduce((s, si) => s + (si.total ?? (Number(si.rate) || 0) * (Number(si.qty) || 1)), 0);
+                                                        const totalQty = task.serviceItems.reduce((s, si) => s + (Number(si.qty) || 1), 0);
+                                                        return (
+                                                          <div className="mt-3 bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2">
+                                                            <div className="flex items-center justify-between gap-2">
+                                                              <span className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                                                                <ShoppingCart size={13} className="text-emerald-700" />
+                                                                Staff Cart ({totalQty} items)
+                                                              </span>
+                                                              <button
+                                                                type="button"
+                                                                onClick={() => setCartModalTask({ ...task, staffName: group.staff?.name })}
+                                                                className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-indigo-200 shadow-2xs cursor-pointer"
+                                                              >
+                                                                <Receipt size={11} /> Full Bill
+                                                              </button>
+                                                            </div>
+                                                            <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+                                                              {task.serviceItems.map((si, idx) => (
+                                                                <div key={idx} className="bg-white rounded-lg px-2.5 py-1.5 border border-emerald-100 text-xs flex items-start justify-between gap-2">
+                                                                  <div className="min-w-0">
+                                                                    <div className="flex flex-wrap items-center gap-1">
+                                                                      <span className="font-semibold text-slate-800">{si.title}</span>
+                                                                      {si.category && (
+                                                                        <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                                                                          si.category === 'Custom'
+                                                                            ? 'bg-amber-100 text-amber-800'
+                                                                            : si.category === 'CCTV'
+                                                                            ? 'bg-blue-100 text-blue-700'
+                                                                            : 'bg-purple-100 text-purple-700'
+                                                                        }`}>
+                                                                          {si.category}
+                                                                        </span>
+                                                                      )}
+                                                                    </div>
+                                                                    <p className="text-[11px] text-slate-500">
+                                                                      ₹{si.rate}/-{si.unit ? ` ${si.unit}` : ''} × {si.qty}
+                                                                    </p>
+                                                                  </div>
+                                                                  <span className="font-bold text-slate-900 shrink-0 qs-tabular">
+                                                                    ₹{si.total ?? si.rate * si.qty}
+                                                                  </span>
+                                                                </div>
+                                                              ))}
+                                                            </div>
+                                                            <div className="pt-2 border-t border-emerald-200 flex items-center justify-between text-xs">
+                                                              <span className="font-bold text-emerald-900">Cart Total</span>
+                                                              <span className="font-extrabold text-emerald-700 text-sm qs-tabular">₹{cartSum}/-</span>
+                                                            </div>
+                                                          </div>
+                                                        );
+                                                      })()}
                                                       {task.paymentAmount > 0 && (
-                                                        <p className="text-xs text-gray-700 mt-2 font-medium bg-gray-50 px-2 py-1 rounded inline-block">
+                                                        <p className="text-xs text-slate-800 mt-2 font-bold bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-lg inline-block">
                                                           Payment Collected: ₹{task.paymentAmount} ({task.paymentMode})
                                                         </p>
                                                       )}
@@ -471,6 +554,93 @@ export default function TaskViewer() {
             </div>
         )}
       </div>
+
+      {cartModalTask && (
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-5 md:p-6 w-full max-w-2xl shadow-2xl max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-start mb-4 border-b border-slate-100 pb-4 shrink-0">
+              <div>
+                <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                  <Receipt size={20} className="text-indigo-600" /> Customer Service Bill
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  Task: <span className="font-semibold text-slate-700">{cartModalTask.title}</span> • Staff:{' '}
+                  <span className="font-semibold text-slate-700">{cartModalTask.staffName || 'Staff'}</span> • Date: {cartModalTask.date}
+                </p>
+              </div>
+              <button onClick={() => setCartModalTask(null)} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto space-y-4">
+              {(cartModalTask.customer_name || cartModalTask.customer_mobile || cartModalTask.customer_address) && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div><span className="font-bold text-slate-700">Customer:</span> {cartModalTask.customer_name || 'N/A'}</div>
+                  <div><span className="font-bold text-slate-700">Mobile:</span> {cartModalTask.customer_mobile || 'N/A'}</div>
+                  <div><span className="font-bold text-slate-700">Address:</span> {cartModalTask.customer_address || 'N/A'}</div>
+                </div>
+              )}
+
+              <div className="border border-slate-200 rounded-xl overflow-hidden">
+                <table className="w-full text-left text-sm">
+                  <thead className="qs-table-head">
+                    <tr>
+                      <th className="px-4 py-3">#</th>
+                      <th className="px-4 py-3">Service / Item</th>
+                      <th className="px-4 py-3">Category</th>
+                      <th className="px-4 py-3 text-right">Rate</th>
+                      <th className="px-4 py-3 text-center">Qty</th>
+                      <th className="px-4 py-3 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(cartModalTask.serviceItems || []).map((si, idx) => (
+                      <tr key={idx} className="hover:bg-slate-50">
+                        <td className="px-4 py-3 text-slate-400 font-semibold">{idx + 1}</td>
+                        <td className="px-4 py-3 font-semibold text-slate-800">{si.title}</td>
+                        <td className="px-4 py-3">
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                            si.category === 'Custom'
+                              ? 'bg-amber-100 text-amber-800'
+                              : si.category === 'CCTV'
+                              ? 'bg-blue-100 text-blue-700'
+                              : 'bg-purple-100 text-purple-700'
+                          }`}>
+                            {si.category || 'General'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right text-slate-600 qs-tabular">
+                          ₹{si.rate}/-{si.unit ? ` ${si.unit}` : ''}
+                        </td>
+                        <td className="px-4 py-3 text-center font-bold text-slate-800 qs-tabular">{si.qty}</td>
+                        <td className="px-4 py-3 text-right font-bold text-slate-900 qs-tabular">
+                          ₹{si.total ?? si.rate * si.qty}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Cart Subtotal</p>
+                  <p className="text-2xl font-extrabold text-emerald-700 qs-tabular">
+                    ₹{(cartModalTask.serviceItems || []).reduce((s, si) => s + (si.total ?? si.rate * si.qty), 0)}/-
+                  </p>
+                </div>
+                <div className="sm:text-right">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Payment Collected ({cartModalTask.paymentMode || 'none'})</p>
+                  <p className="text-xl font-extrabold text-slate-900 qs-tabular">
+                    ₹{cartModalTask.paymentAmount || 0}/-
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {editModalTask && (
         <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">

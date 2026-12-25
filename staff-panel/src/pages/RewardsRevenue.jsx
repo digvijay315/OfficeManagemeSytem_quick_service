@@ -25,31 +25,35 @@ export default function RewardsRevenue() {
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">My Rewards</h2>
-          <p className="text-gray-500 text-sm mt-1">Track the rewards you earned from additional tasks.</p>
+    <div className="space-y-8 max-w-6xl mx-auto qs-page">
+      <div className="qs-hero p-7 md:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="relative z-10">
+          <h2 className="text-2xl md:text-3xl font-extrabold mb-1.5">My Rewards</h2>
+          <p className="text-slate-300 text-sm md:text-base">
+            Track the rewards you earned from verified additional tasks.
+          </p>
         </div>
-        <div className="flex items-center gap-2 bg-gray-50 px-4 py-2 rounded-xl border border-gray-200">
-          <CalendarIcon size={18} className="text-gray-500" />
-          <input 
-            type="month" 
+        <div className="flex items-center gap-2 bg-white/10 border border-white/15 px-4 py-2.5 rounded-xl backdrop-blur-md relative z-10">
+          <CalendarIcon size={18} className="text-indigo-200" />
+          <input
+            type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="bg-transparent border-none outline-none text-sm font-semibold text-gray-700 focus:ring-0"
+            className="bg-transparent border-none outline-none text-sm font-bold text-white focus:ring-0"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+        <div className="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
           <div className="relative z-10">
-            <p className="text-blue-100 font-medium mb-1">Total Rewards Earned</p>
-            <h3 className="text-4xl font-bold flex items-center gap-2">
-              <IndianRupee size={32} /> {data.totalRewards}
+            <p className="text-indigo-100 font-medium mb-1 text-sm">Total Rewards Earned</p>
+            <h3 className="text-4xl font-extrabold flex items-center gap-2 qs-tabular">
+              <IndianRupee size={30} /> {data.totalRewards}
             </h3>
-            <p className="text-sm mt-4 text-blue-50 bg-white/20 inline-block px-3 py-1 rounded-full">Added to this month's salary</p>
+            <p className="text-xs font-semibold mt-4 text-indigo-50 bg-white/15 border border-white/15 inline-block px-3 py-1 rounded-full">
+              Added to this month's salary
+            </p>
           </div>
           <div className="absolute right-0 bottom-0 opacity-10">
             <Gift size={160} className="-mr-10 -mb-10" />
@@ -59,15 +63,15 @@ export default function RewardsRevenue() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-600"></div>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6">
           {/* Rewards List */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <div className="p-4 border-b border-gray-100 bg-gray-50 flex items-center gap-2">
-              <Gift size={18} className="text-blue-600" />
-              <h3 className="font-bold text-gray-800">Rewards from Additional Tasks</h3>
+          <div className="qs-card overflow-hidden">
+            <div className="p-5 border-b border-slate-100 bg-slate-50/70 flex items-center gap-2">
+              <Gift size={18} className="text-indigo-600" />
+              <h3 className="font-bold text-slate-900">Rewards from Additional Tasks</h3>
             </div>
             <div className="divide-y divide-gray-100 max-h-[500px] overflow-y-auto">
               {data.rewardTasks.length === 0 ? (

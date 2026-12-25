@@ -91,15 +91,23 @@ export default function TaskVerification() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">Task Verification</h2>
-          <p className="text-gray-500 text-sm mt-1">Review additional tasks submitted by staff and issue rewards.</p>
+    <div className="space-y-8 max-w-7xl mx-auto qs-page">
+      <div className="qs-hero p-7 md:p-8 flex items-center justify-between">
+        <div className="relative z-10">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5 flex items-center gap-2.5">
+            <CheckCircle size={28} className="text-indigo-300" /> Task Verification
+          </h2>
+          <p className="text-slate-300 text-sm md:text-base">
+            Review additional tasks submitted by staff and issue rewards.
+          </p>
+        </div>
+        <div className="hidden md:flex items-center gap-2 bg-white/10 border border-white/15 px-4 py-2 rounded-xl backdrop-blur-md relative z-10">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">Pending:</span>
+          <span className="text-lg font-extrabold text-white qs-tabular">{tasks.length}</span>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="qs-card overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-gray-500">Loading pending tasks...</div>
         ) : tasks.length === 0 ? (

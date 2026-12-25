@@ -5,7 +5,7 @@ const {
     getStaff, createStaff, updateStaff, deleteStaff,
     getSubadmins, createSubadmin, updateSubadmin, deleteSubadmin,
     assignTask, getGroupedTasks, recordFund, getFundsSummary, paySalary,
-    getAttendance, getPredefinedTasks, createPredefinedTask, deletePredefinedTask,
+    getAttendance, getPredefinedTasks, createPredefinedTask, updatePredefinedTask, deletePredefinedTask,
     getDashboardStats, getAdvanceRequests, getAdvanceHistory, updateAdvanceRequest,
     verifyTask, getRevenueReports, getDetailedRevenueReport, getPendingVerificationTasks, exportTasksToExcel,
     updateTaskByAdmin, deleteTaskByAdmin, getStaffMonthlyReport, grantBonus
@@ -56,6 +56,7 @@ router.get('/attendance', getAttendance);
 
 router.get('/predefined-tasks', getPredefinedTasks);
 router.post('/predefined-tasks', createPredefinedTask);
+router.put('/predefined-tasks/:id', updatePredefinedTask);
 router.delete('/predefined-tasks/:id', deletePredefinedTask);
 
 module.exports = router;

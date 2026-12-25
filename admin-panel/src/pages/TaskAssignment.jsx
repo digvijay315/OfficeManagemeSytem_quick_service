@@ -46,9 +46,9 @@ export default function TaskAssignment() {
 
     const fetchPredefined = async () => {
       try {
-        const res = await api.get('/admin/predefined-tasks?limit=1000');
-        setPredefinedTasks(res.data.data);
-      } catch (err) {
+        const res = await api.get('/admin/predefined-tasks?type=task&limit=1000');
+        setPredefinedTasks(res.data.data || []);
+      } catch {
         console.error('Error fetching predefined tasks');
       }
     };
@@ -57,14 +57,18 @@ export default function TaskAssignment() {
   }, []);
 
   const handleSelectPredefined = (e) => {
-    const selectedTitle = e.target.value;
-    if (selectedTitle === '') {
+    const selectedId = e.target.value;
+    if (selectedId === '') {
       setFormData({ ...formData, title: '', description: '' });
       return;
     }
-    const matchedTask = predefinedTasks.find(t => t.title === selectedTitle);
+    const matchedTask = predefinedTasks.find((t) => (t.id || t._id) === selectedId || t.title === selectedId);
     if (matchedTask) {
-      setFormData({ ...formData, title: matchedTask.title, description: matchedTask.description || '' });
+      setFormData({
+        ...formData,
+        title: matchedTask.title,
+        description: matchedTask.description || ''
+      });
     }
   };
 
@@ -103,21 +107,23 @@ export default function TaskAssignment() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-8 max-w-7xl mx-auto qs-page">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-900 to-blue-700 p-8 rounded-2xl shadow-lg text-white flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight mb-2 flex items-center gap-2">
-            <ClipboardList size={28} /> Assign Tasks
+      <div className="qs-hero p-7 md:p-8 flex items-center justify-between">
+        <div className="relative z-10">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5 flex items-center gap-2.5">
+            <ClipboardList size={28} className="text-indigo-300" /> Assign Tasks
           </h2>
-          <p className="text-blue-200">Assign regular or emergency tasks to your staff members.</p>
+          <p className="text-slate-300 text-sm md:text-base">
+            Assign regular or emergency service jobs to your staff members.
+          </p>
         </div>
-        <div className="hidden md:flex h-16 w-16 bg-white/10 rounded-full items-center justify-center backdrop-blur-sm">
-          <ClipboardList size={32} />
+        <div className="hidden md:flex h-16 w-16 bg-white/10 border border-white/15 rounded-2xl items-center justify-center backdrop-blur-md relative z-10">
+          <ClipboardList size={30} className="text-indigo-200" />
         </div>
       </div>
-      
-      <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+
+      <div className="qs-card p-6 md:p-8">
       
       <form onSubmit={handleAssign} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -156,7 +162,9 @@ export default function TaskAssignment() {
             >
               <option value="">-- Type Custom Task --</option>
               {predefinedTasks.map(t => (
-                <option key={t.id || t._id} value={t.title}>{t.title}</option>
+                <option key={t.id || t._id} value={t.id || t._id}>
+                  {t.title}
+                </option>
               ))}
             </select>
           </div>

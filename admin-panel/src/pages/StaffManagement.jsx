@@ -6,11 +6,11 @@ import { UserPlus, Mail, Lock, DollarSign, MapPin, Building, CreditCard, FileTex
 
 const InputField = ({ label, icon: Icon, ...props }) => (
   <div>
-    <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 flex items-center gap-2">
-      {Icon && <Icon size={14} className="text-indigo-500" />} {label}
+    <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-2">
+      {Icon && <Icon size={14} className="text-indigo-600" />} {label}
     </label>
-    <input 
-      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none"
+    <input
+      className="qs-input px-4 py-3 text-sm"
       {...props}
     />
   </div>
@@ -206,26 +206,25 @@ export default function StaffManagement() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      
+    <div className="space-y-8 max-w-7xl mx-auto qs-page">
       {/* Add Staff Header */}
-      <div className="bg-gradient-to-r from-indigo-900 to-indigo-700 p-8 rounded-2xl shadow-lg text-white flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight mb-2">
+      <div className="qs-hero p-7 md:p-8 flex items-center justify-between">
+        <div className="relative z-10">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5">
             {editId ? 'Edit Staff Member' : 'Onboard New Staff'}
           </h2>
-          <p className="text-indigo-200">
+          <p className="text-slate-300 text-sm md:text-base">
             {editId ? 'Update details for the selected staff member.' : 'Fill out the detailed employee profile to add them to the system.'}
           </p>
         </div>
-        <div className="hidden md:flex h-16 w-16 bg-white/10 rounded-full items-center justify-center backdrop-blur-sm">
-          {editId ? <Edit2 size={32} /> : <UserPlus size={32} />}
+        <div className="hidden md:flex h-16 w-16 bg-white/10 border border-white/15 rounded-2xl items-center justify-center backdrop-blur-md relative z-10">
+          {editId ? <Edit2 size={30} className="text-indigo-200" /> : <UserPlus size={30} className="text-indigo-200" />}
         </div>
       </div>
 
       <form onSubmit={handleAddStaff} className="space-y-6">
         {/* Basic Information Section */}
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
+        <div className="qs-card p-6 md:p-8 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>
           <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2 border-b border-gray-100 pb-4">
             <span className="bg-indigo-100 text-indigo-700 p-2 rounded-lg"><UserPlus size={20}/></span> Personal Details
@@ -264,7 +263,7 @@ export default function StaffManagement() {
         </div>
 
         {/* Bank & Financial Details */}
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
+        <div className="qs-card p-6 md:p-8 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
           <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2 border-b border-gray-100 pb-4">
             <span className="bg-emerald-100 text-emerald-700 p-2 rounded-lg"><Building size={20}/></span> Bank Account Details
@@ -278,7 +277,7 @@ export default function StaffManagement() {
         </div>
 
         {/* Identity Documents */}
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
+        <div className="qs-card p-6 md:p-8 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
           <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2 border-b border-gray-100 pb-4">
             <span className="bg-blue-100 text-blue-700 p-2 rounded-lg"><FileText size={20}/></span> Identity Documents
@@ -319,8 +318,8 @@ export default function StaffManagement() {
         </div>
 
         {/* Action Button */}
-        <div className="pt-4 flex gap-4">
-          <button type="submit" className="flex-1 bg-gradient-to-r from-indigo-600 to-indigo-800 text-white py-4 rounded-xl font-bold text-lg hover:from-indigo-700 hover:to-indigo-900 transition-all shadow-lg shadow-indigo-200 disabled:opacity-50 cursor-pointer transform hover:-translate-y-1" disabled={!!loadingUpload}>
+        <div className="pt-2 flex gap-4">
+          <button type="submit" className="qs-btn-primary flex-1 py-4 text-base disabled:opacity-50 cursor-pointer" disabled={!!loadingUpload}>
             {editId ? 'Update Staff Member' : 'Complete Onboarding & Add Staff'}
           </button>
           {editId && (
@@ -345,17 +344,17 @@ export default function StaffManagement() {
       </form>
 
       {/* Staff Directory List */}
-      <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <h2 className="text-2xl font-bold text-gray-800 mb-6">Staff Directory</h2>
-        <div className="overflow-x-auto rounded-xl border border-gray-100">
+      <div className="qs-card p-6 md:p-8">
+        <h2 className="text-xl font-bold text-slate-900 mb-6">Staff Directory</h2>
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 text-gray-600 text-sm tracking-wider uppercase">
-                <th className="p-5 font-semibold border-b border-gray-200">Profile</th>
-                <th className="p-5 font-semibold border-b border-gray-200">Name & ID</th>
-                <th className="p-5 font-semibold border-b border-gray-200">Role</th>
-                <th className="p-5 font-semibold border-b border-gray-200">Salary</th>
-                <th className="p-5 font-semibold border-b border-gray-200 text-right">Actions</th>
+              <tr className="qs-table-head">
+                <th className="p-4">Profile</th>
+                <th className="p-4">Name & ID</th>
+                <th className="p-4">Role</th>
+                <th className="p-4">Salary</th>
+                <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>

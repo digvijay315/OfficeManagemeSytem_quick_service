@@ -25,44 +25,48 @@ export default function RevenueReports() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100 gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">Revenue & Rewards Report</h2>
-          <p className="text-gray-500 text-sm mt-1">Overview of staff revenue generation and rewards distribution.</p>
+    <div className="space-y-8 max-w-7xl mx-auto qs-page">
+      <div className="qs-hero p-7 md:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="relative z-10">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5">
+            Revenue & Rewards Report
+          </h2>
+          <p className="text-slate-300 text-sm md:text-base">
+            Overview of staff revenue generation and rewards distribution.
+          </p>
         </div>
-        <div className="flex items-center gap-2 bg-gray-50 px-4 py-2 rounded-xl border border-gray-200">
-          <CalendarIcon size={18} className="text-gray-500" />
-          <input 
-            type="month" 
+        <div className="flex items-center gap-2 bg-white/10 border border-white/15 px-4 py-2.5 rounded-xl backdrop-blur-md relative z-10">
+          <CalendarIcon size={18} className="text-indigo-200" />
+          <input
+            type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="bg-transparent border-none outline-none text-sm font-semibold text-gray-700 focus:ring-0"
+            className="bg-transparent border-none outline-none text-sm font-bold text-white focus:ring-0"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+        <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
           <div className="relative z-10">
-            <p className="text-emerald-100 font-medium mb-1">Total Revenue ({month ? format(new Date(month + '-01'), 'MMMM yyyy') : 'All Time'})</p>
-            <h3 className="text-4xl font-bold flex items-center gap-2">
-              <IndianRupee size={32} /> {data.totalRevenueThisMonth || 0}
+            <p className="text-emerald-100 font-medium mb-1 text-sm">Total Revenue ({month ? format(new Date(month + '-01'), 'MMMM yyyy') : 'All Time'})</p>
+            <h3 className="text-4xl font-extrabold flex items-center gap-2 qs-tabular">
+              <IndianRupee size={30} /> {data.totalRevenueThisMonth || 0}
             </h3>
-            <p className="text-sm mt-4 text-emerald-50 bg-white/20 inline-block px-3 py-1 rounded-full">For {month ? format(new Date(month + '-01'), 'MMMM yyyy') : 'All Time'}</p>
+            <p className="text-xs font-semibold mt-4 text-emerald-50 bg-white/15 border border-white/15 inline-block px-3 py-1 rounded-full">For {month ? format(new Date(month + '-01'), 'MMMM yyyy') : 'All Time'}</p>
           </div>
           <div className="absolute right-0 bottom-0 opacity-10">
             <IndianRupee size={160} className="-mr-10 -mb-10" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+        <div className="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
           <div className="relative z-10">
-            <p className="text-blue-100 font-medium mb-1">Total Rewards Given</p>
-            <h3 className="text-4xl font-bold flex items-center gap-2">
-              <IndianRupee size={32} /> {data.totalRewardsThisMonth}
+            <p className="text-indigo-100 font-medium mb-1 text-sm">Total Rewards Given</p>
+            <h3 className="text-4xl font-extrabold flex items-center gap-2 qs-tabular">
+              <IndianRupee size={30} /> {data.totalRewardsThisMonth}
             </h3>
-            <p className="text-sm mt-4 text-blue-50 bg-white/20 inline-block px-3 py-1 rounded-full">For {format(new Date(month + '-01'), 'MMMM yyyy')}</p>
+            <p className="text-xs font-semibold mt-4 text-indigo-50 bg-white/15 border border-white/15 inline-block px-3 py-1 rounded-full">For {format(new Date(month + '-01'), 'MMMM yyyy')}</p>
           </div>
           <div className="absolute right-0 bottom-0 opacity-10">
             <Gift size={160} className="-mr-10 -mb-10" />
@@ -70,10 +74,10 @@ export default function RevenueReports() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
-          <h3 className="font-bold text-gray-800 flex items-center gap-2">
-            <UserIcon size={18} className="text-gray-500" /> Staff Performance ({month})
+      <div className="qs-card overflow-hidden">
+        <div className="p-5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+          <h3 className="font-bold text-slate-900 flex items-center gap-2">
+            <UserIcon size={18} className="text-indigo-600" /> Staff Performance ({month})
           </h3>
         </div>
         

@@ -232,95 +232,94 @@ export default function FundsViewer() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      
+    <div className="max-w-5xl mx-auto space-y-8 qs-page">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-8 shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="qs-hero p-7 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="relative z-10">
-          <h2 className="text-3xl font-bold mb-2">Good {new Date().getHours() < 12 ? 'Morning' : 'Afternoon'}, {user.name}!</h2>
-          <p className="text-emerald-100 max-w-xl">
-            Here you can track your base salary, view any advanced funds taken, and monitor your remaining balance for the month.
+          <h2 className="text-2xl md:text-3xl font-extrabold mb-2">
+            Good {new Date().getHours() < 12 ? 'Morning' : 'Afternoon'}, {user.name}!
+          </h2>
+          <p className="text-slate-300 max-w-xl text-sm md:text-base">
+            Track your base salary, view any advanced funds taken, and monitor your remaining balance.
           </p>
         </div>
-        <button 
+        <button
           onClick={() => setShowModal(true)}
-          className="relative z-10 flex items-center gap-2 bg-white text-emerald-700 px-5 py-2.5 rounded-xl font-bold hover:bg-emerald-50 transition-colors shadow-sm"
+          className="relative z-10 flex items-center gap-2 bg-white text-slate-900 px-5 py-2.5 rounded-xl font-bold hover:bg-indigo-50 transition-colors shadow-md cursor-pointer"
         >
-          <PlusCircle size={20} /> Request Advance
+          <PlusCircle size={19} className="text-indigo-600" /> Request Advance
         </button>
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-10 blur-2xl"></div>
-        <div className="absolute bottom-0 right-32 w-32 h-32 rounded-full bg-emerald-400 opacity-20 blur-xl"></div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-            <Wallet size={24} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="qs-stat-card p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+            <Wallet size={22} />
           </div>
           <div>
-            <p className="text-sm font-medium text-gray-500">Base Salary</p>
-            <p className="text-2xl font-bold text-gray-800">₹{data.baseSalary}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Base Salary</p>
+            <p className="text-2xl font-extrabold text-slate-900 qs-tabular mt-0.5">₹{data.baseSalary}</p>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
-            <CheckCircle size={24} />
+        <div className="qs-stat-card p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+            <CheckCircle size={22} />
           </div>
           <div>
-            <p className="text-sm font-medium text-gray-500">Total Rewards</p>
-            <p className="text-2xl font-bold text-emerald-600">+ ₹{data.totalRewards}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Rewards</p>
+            <p className="text-2xl font-extrabold text-emerald-600 qs-tabular mt-0.5">+ ₹{data.totalRewards}</p>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-600">
-            <IndianRupee size={24} />
+        <div className="qs-stat-card p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 shrink-0">
+            <IndianRupee size={22} />
           </div>
           <div>
-            <p className="text-sm font-medium text-gray-500">Total Taken (Advances)</p>
-            <p className="text-2xl font-bold text-red-600">₹{data.totalTaken}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Advances Taken</p>
+            <p className="text-2xl font-extrabold text-rose-600 qs-tabular mt-0.5">₹{data.totalTaken}</p>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-emerald-500 flex items-center gap-4 shadow-emerald-100/50">
-          <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
-            <IndianRupee size={24} />
+        <div className="qs-stat-card p-5 flex items-center gap-4 border-emerald-200">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+            <IndianRupee size={22} />
           </div>
           <div>
-            <p className="text-sm font-medium text-emerald-800">Remaining Balance</p>
-            <p className="text-3xl font-bold text-emerald-600">₹{data.remaining}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Remaining</p>
+            <p className="text-2xl font-extrabold text-emerald-700 qs-tabular mt-0.5">₹{data.remaining}</p>
           </div>
         </div>
       </div>
 
       {/* History Table */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div className="qs-card p-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-          <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-            <History size={20} className="text-emerald-600" />
+          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <History size={20} className="text-indigo-600" />
             Advance & Salary History
           </h2>
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            <label className="text-sm font-medium text-gray-500 whitespace-nowrap">Filter Month:</label>
-            <input 
-              type="month" 
+            <label className="text-sm font-medium text-slate-500 whitespace-nowrap">Filter Month:</label>
+            <input
+              type="month"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none flex-grow md:flex-grow-0"
+              className="qs-input px-4 py-2 text-sm flex-grow md:flex-grow-0 md:w-44"
             />
             {selectedMonth && (
               <>
-                <button 
+                <button
                   onClick={handleGenerateReport}
-                  className="flex items-center gap-1 bg-emerald-600 text-white px-3 py-2 rounded-xl text-sm font-medium hover:bg-emerald-700 transition-colors whitespace-nowrap"
+                  className="qs-btn-primary flex items-center gap-1.5 px-3.5 py-2 text-sm whitespace-nowrap"
                 >
                   <Download size={16} /> Report
                 </button>
-                <button 
+                <button
                   onClick={() => setSelectedMonth('')}
-                  className="text-sm text-gray-500 hover:text-gray-700 underline whitespace-nowrap"
+                  className="text-sm text-slate-500 hover:text-slate-800 underline whitespace-nowrap"
                 >
                   Clear
                 </button>
@@ -328,16 +327,16 @@ export default function FundsViewer() {
             )}
           </div>
         </div>
-        
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 border-y border-gray-200 text-gray-600 text-sm">
-                <th className="p-4 font-medium">Date</th>
-                <th className="p-4 font-medium">Description</th>
-                <th className="p-4 font-medium">Status</th>
-                <th className="p-4 font-medium">Slip</th>
-                <th className="p-4 font-medium text-right">Amount (₹)</th>
+              <tr className="qs-table-head">
+                <th className="p-4">Date</th>
+                <th className="p-4">Description</th>
+                <th className="p-4">Status</th>
+                <th className="p-4">Slip</th>
+                <th className="p-4 text-right">Amount (₹)</th>
               </tr>
             </thead>
             <tbody>

@@ -99,51 +99,53 @@ export default function AttendanceViewer() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-8 max-w-7xl mx-auto qs-page">
       {/* Header */}
-      <div className="bg-gradient-to-r from-teal-700 to-teal-500 p-8 rounded-2xl shadow-lg text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight mb-2 flex items-center gap-2">
-            <Calendar size={28} /> Staff Attendance
+      <div className="qs-hero p-7 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="relative z-10">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5 flex items-center gap-2.5">
+            <Calendar size={28} className="text-indigo-300" /> Staff Attendance
           </h2>
-          <p className="text-teal-100">Monitor daily attendance, timings, and location proofs.</p>
+          <p className="text-slate-300 text-sm md:text-base">
+            Monitor daily attendance, timings, and GPS/selfie location proofs.
+          </p>
         </div>
-        <div className="bg-white/20 p-4 rounded-xl backdrop-blur-sm flex items-center gap-3 w-full md:w-auto">
-          <Filter size={24} className="shrink-0" />
+        <div className="bg-white/10 border border-white/15 p-3.5 rounded-2xl backdrop-blur-md flex items-center gap-3 w-full md:w-auto relative z-10">
+          <Filter size={20} className="shrink-0 text-indigo-200" />
           <div>
-            <p className="text-xs font-semibold text-teal-100 uppercase tracking-wider">Filter Date</p>
-            <input 
-              type="date" 
+            <p className="text-[11px] font-bold text-indigo-200 uppercase tracking-wider">Filter Date</p>
+            <input
+              type="date"
               value={filterDate}
               onChange={(e) => setFilterDate(e.target.value)}
-              className="bg-transparent text-white font-bold text-lg outline-none cursor-pointer"
+              className="bg-transparent text-white font-bold text-sm outline-none cursor-pointer"
             />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-          <h3 className="text-xl font-bold text-gray-800">
+      <div className="qs-card overflow-hidden">
+        <div className="p-5 md:p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/70">
+          <h3 className="text-lg font-bold text-slate-900">
             {filterDate ? `Attendance for ${filterDate}` : 'All Attendance Logs'}
           </h3>
           {filterDate && (
-            <button onClick={() => setFilterDate('')} className="text-sm text-indigo-600 hover:underline font-medium">
+            <button onClick={() => setFilterDate('')} className="text-sm text-indigo-600 hover:underline font-semibold">
               Clear Filter
             </button>
           )}
         </div>
-      
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 border-y border-gray-200 text-gray-600 text-sm uppercase tracking-wider">
-                <th className="p-5 font-semibold">Date</th>
-                <th className="p-5 font-semibold">Staff Details</th>
-                <th className="p-5 font-semibold">Time Log</th>
-                <th className="p-5 font-semibold">Locations (GPS)</th>
-                <th className="p-5 font-semibold">Selfie Proof</th>
-                <th className="p-5 font-semibold text-center">Status</th>
+              <tr className="qs-table-head">
+                <th className="p-4">Date</th>
+                <th className="p-4">Staff Details</th>
+                <th className="p-4">Time Log</th>
+                <th className="p-4">Locations (GPS)</th>
+                <th className="p-4">Selfie Proof</th>
+                <th className="p-4 text-center">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

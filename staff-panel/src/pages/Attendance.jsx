@@ -160,27 +160,26 @@ export default function Attendance() {
   if (loading) return <div className="p-4">Loading...</div>;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      
+    <div className="max-w-4xl mx-auto space-y-6 qs-page">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-8 shadow-lg">
+      <div className="qs-hero p-7 md:p-8">
         <div className="relative z-10">
-          <h2 className="text-3xl font-bold mb-2">Good {new Date().getHours() < 12 ? 'Morning' : 'Afternoon'}, {user.name}!</h2>
-          <p className="text-emerald-100 max-w-xl">
-            Here you can mark your daily attendance, capture your selfie, and automatically record your GPS location. Ensure you mark your attendance on time!
+          <h2 className="text-2xl md:text-3xl font-extrabold mb-2">
+            Good {new Date().getHours() < 12 ? 'Morning' : 'Afternoon'}, {user.name}!
+          </h2>
+          <p className="text-slate-300 max-w-xl text-sm md:text-base">
+            Mark your daily attendance, capture your selfie, and automatically record your GPS location.
           </p>
         </div>
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-10 blur-2xl"></div>
-        <div className="absolute bottom-0 right-32 w-32 h-32 rounded-full bg-emerald-400 opacity-20 blur-xl"></div>
       </div>
 
-      <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 text-center">
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">Today's Attendance</h2>
-        <p className="text-gray-500 mb-8">{new Date().toDateString()}</p>
+      <div className="qs-card p-6 md:p-8 text-center">
+        <h2 className="text-2xl font-bold text-slate-900 mb-1">Today's Attendance</h2>
+        <p className="text-slate-500 text-sm mb-8">{new Date().toDateString()}</p>
 
-        <div className="flex flex-col justify-center text-sm text-gray-600 bg-gray-50 py-3 px-6 rounded-2xl w-max mx-auto mb-8 border border-gray-200">
+        <div className="flex flex-col justify-center text-sm text-slate-600 bg-slate-50 py-3 px-6 rounded-2xl w-max mx-auto mb-8 border border-slate-200">
           <div className="flex items-center gap-2">
-            <MapPin size={16} className="text-emerald-600"/>
+            <MapPin size={16} className="text-indigo-600"/>
             <span>Current GPS: {locationStr}</span>
           </div>
           <AddressDisplay coords={locationStr} />

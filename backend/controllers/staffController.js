@@ -3,6 +3,7 @@ const Fund = require('../models/Fund');
 const SalaryPayment = require('../models/SalaryPayment');
 const Attendance = require('../models/Attendance');
 const User = require('../models/User');
+const PredefinedTask = require('../models/PredefinedTask');
 
 const mongoose = require('mongoose');
 const { getPagination } = require('../utils/pagination');
@@ -30,19 +31,57 @@ const getGroupedTasks = async (req, res) => {
 };
 
 const updateTask = async (req, res) => {
-    const { status, comment, images, paymentAmount, paymentMode, paymentSlipUrls, completionLocation, customer_signature, customer_rating } = req.body;
-    await Task.findOneAndUpdate({ _id: req.params.id, staff_id: req.user._id }, { 
-        status, 
-        comment, 
+    const {
+        status,
+        comment,
         images,
-        paymentAmount: paymentAmount || 0,
+        paymentAmount,
+        paymentMode,
+        paymentSlipUrls,
+        serviceItems,
+        completionLocation,
+        customer_signature,
+        customer_rating
+    } = req.body;
+
+    const normalizedItems = Array.isArray(serviceItems)
+        ? serviceItems.map((item) => {
+            const rate = Number(item.rate) || 0;
+            const qty = Math.max(1, Number(item.qty) || 1);
+            return {
+                itemId: item.itemId && mongoose.Types.ObjectId.isValid(item.itemId) ? item.itemId : undefined,
+                title: item.title || '',
+                category: item.category || '',
+                rate,
+                unit: item.unit || '',
+                qty,
+                total: rate * qty
+            };
+        })
+        : [];
+
+    await Task.findOneAndUpdate({ _id: req.params.id, staff_id: req.user._id }, {
+        status,
+        comment,
+        images,
+        paymentAmount: Number(paymentAmount) || 0,
         paymentMode: paymentMode || 'none',
         paymentSlipUrls,
+        serviceItems: normalizedItems,
         completionLocation,
         customer_signature,
         customer_rating: customer_rating || 0
     });
     res.json({ success: true });
+};
+
+const getRateList = async (req, res) => {
+    try {
+        const items = await PredefinedTask.find({ itemType: 'rate' }).sort({ _id: -1 });
+        res.json({ data: items });
+    } catch {
+        res.status(500).json({ error: 'Error fetching rate list' });
+    }
 };
 
 const createAdditionalTask = async (req, res) => {
@@ -332,7 +371,7 @@ const getMonthlyReport = async (req, res) => {
 };
 
 module.exports = {
-    getTasks, getGroupedTasks, updateTask, createAdditionalTask,
+    getTasks, getGroupedTasks, updateTask, createAdditionalTask, getRateList,
     getFunds, requestAdvance,
     getTodayAttendance, startAttendance, stopAttendance,
     getRewardsAndRevenue, getProfile, updateProfile, changePassword,

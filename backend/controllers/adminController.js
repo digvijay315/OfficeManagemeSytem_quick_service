@@ -386,18 +386,82 @@ const getAttendance = async (req, res) => {
 };
 
 const getPredefinedTasks = async (req, res) => {
-    const { page, limit, skip } = getPagination(req);
-    const total = await PredefinedTask.countDocuments();
-    const tasks = await PredefinedTask.find().skip(skip).limit(limit).sort({ _id: -1 });
-    res.json({ data: tasks, total, page, pages: Math.ceil(total / limit) });
+    try {
+        const { page, limit, skip } = getPagination(req);
+        const { search = '', category = '', type = '' } = req.query;
+
+        const filter = {};
+        if (type === 'rate') {
+            filter.itemType = 'rate';
+        } else if (type === 'task') {
+            filter.$or = [{ itemType: 'task' }, { itemType: { $exists: false } }];
+        }
+
+        if (category && category !== 'all') {
+            filter.category = category;
+        }
+        if (search.trim()) {
+            const regex = new RegExp(search.trim(), 'i');
+            const searchCondition = [{ title: regex }, { description: regex }];
+            if (filter.$or) {
+                filter.$and = [{ $or: filter.$or }, { $or: searchCondition }];
+                delete filter.$or;
+            } else {
+                filter.$or = searchCondition;
+            }
+        }
+
+        const categoryQuery = type === 'rate' ? { itemType: 'rate' } : {};
+        const [total, tasks, categories] = await Promise.all([
+            PredefinedTask.countDocuments(filter),
+            PredefinedTask.find(filter).skip(skip).limit(limit).sort({ _id: -1 }),
+            PredefinedTask.distinct('category', categoryQuery)
+        ]);
+
+        res.json({
+            data: tasks,
+            total,
+            page,
+            pages: Math.ceil(total / limit) || 1,
+            categories: categories.filter(Boolean).sort()
+        });
+    } catch (e) {
+        res.status(500).json({ error: 'Error fetching predefined tasks' });
+    }
 };
+
+const buildPredefinedTaskPayload = (body) => ({
+    title: body.title?.trim(),
+    description: body.description?.trim() || '',
+    itemType: body.itemType === 'rate' ? 'rate' : 'task',
+    category: body.category?.trim() || 'General',
+    rate: body.rate !== undefined && body.rate !== '' ? Number(body.rate) : 0,
+    unit: body.unit?.trim() || ''
+});
 
 const createPredefinedTask = async (req, res) => {
     try {
-        const task = await PredefinedTask.create(req.body);
+        const payload = buildPredefinedTaskPayload(req.body);
+        const task = await PredefinedTask.create(payload);
         res.json(task);
     } catch (e) {
         res.status(400).json({ error: 'Error adding predefined task' });
+    }
+};
+
+const updatePredefinedTask = async (req, res) => {
+    try {
+        const payload = buildPredefinedTaskPayload(req.body);
+        const task = await PredefinedTask.findByIdAndUpdate(req.params.id, payload, {
+            new: true,
+            runValidators: true
+        });
+        if (!task) {
+            return res.status(404).json({ error: 'Task not found' });
+        }
+        res.json(task);
+    } catch (e) {
+        res.status(400).json({ error: 'Error updating predefined task' });
     }
 };
 
@@ -792,7 +856,7 @@ module.exports = {
     getStaff, createStaff, updateStaff, deleteStaff,
     getSubadmins, createSubadmin, updateSubadmin, deleteSubadmin,
     assignTask, getGroupedTasks, recordFund, getFundsSummary, paySalary,
-    getAttendance, getPredefinedTasks, createPredefinedTask, deletePredefinedTask,
+    getAttendance, getPredefinedTasks, createPredefinedTask, updatePredefinedTask, deletePredefinedTask,
     getDashboardStats, getAdvanceRequests, getAdvanceHistory, updateAdvanceRequest,
     verifyTask, getRevenueReports, getDetailedRevenueReport, getPendingVerificationTasks, exportTasksToExcel,
     updateTaskByAdmin, deleteTaskByAdmin, getStaffMonthlyReport, grantBonus
